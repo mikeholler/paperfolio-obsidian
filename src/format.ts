@@ -69,9 +69,51 @@ function shortDate(raw: string): string {
 }
 
 export function sanitizeFilename(name: string): string {
-	// 特殊字元換成全形空格，避免破壞檔名;去頭尾空白與句點;長度上限 120。
-	const cleaned = name.replace(INVALID_FS, "　").trim().replace(/\.+$/, "");
+	// 冒號(副標題分隔)換成 "--",其餘不能用的字元換成全形空格，避免破壞檔名;
+	// 去頭尾空白與句點;長度上限 120。冒號要先處理,不然會被下面那行吃成全形空格。
+	const cleaned = name
+		.replace(/:/g, "--")
+		.replace(INVALID_FS, "　")
+		.trim()
+		.replace(/\.+$/, "");
 	return (cleaned || t("untitled_book")).slice(0, 120);
+}
+
+// YAML 純量(plain scalar)裡會出事的情況:
+//   - 開頭是 YAML 指示字元(- ? : , [ ] { } # & * ! | > ' " % @ `)
+//   - 含 ": " 或結尾是 ":"(會被當成 key: value),或含 " #"(後面變註解)
+//   - 頭尾有空白、含控制字元/換行
+//   - 整串剛好是 YAML 保留字(null / true / yes …),不加引號會變型別
+// 空字串維持原樣(`author:` 本來就是合法的空值)。
+const YAML_UNSAFE_START = /^[-?:,[\]{}#&*!|>'"%@`]/;
+const YAML_UNSAFE_INNER = /: | #|:$/;
+const YAML_CONTROL = /[\x00-\x1f\x7f\u0085\u2028\u2029]/;
+const YAML_RESERVED = /^(?:null|~|true|false|yes|no|on|off)$/i;
+
+// 把字串變成可以安全放在 `key: <這裡>` 的 YAML 值。
+// 需要的時候整個值用雙引號包起來並跳脫;不需要就原樣回傳,
+// 所以一般書名/作者的筆記內容不會變。
+export function yamlValue(value: string): string {
+	const v = String(value ?? "");
+	if (v === "") return v;
+	const plainOk =
+		v === v.trim() &&
+		!YAML_UNSAFE_START.test(v) &&
+		!YAML_UNSAFE_INNER.test(v) &&
+		!YAML_CONTROL.test(v) &&
+		!YAML_RESERVED.test(v);
+	if (plainOk) return v;
+	const escaped = v
+		.replace(/\\/g, "\\\\")
+		.replace(/"/g, '\\"')
+		.replace(/\n/g, "\\n")
+		.replace(/\r/g, "\\r")
+		.replace(/\t/g, "\\t")
+		.replace(
+			/[\x00-\x1f\x7f\u0085\u2028\u2029]/g,
+			(c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")
+		);
+	return `"${escaped}"`;
 }
 
 export function bookFilename(book: Book, filenameFormat: string): string {
@@ -200,11 +242,11 @@ export function newFileContent(book: Book, block: string): string {
 	const today_ = today();
 	return [
 		"---",
-		`title: ${bookTitle(book.title)}`,
-		`author: ${book.author}`,
+		`title: ${yamlValue(bookTitle(book.title))}`,
+		`author: ${yamlValue(book.author)}`,
 		"source: kobo",
 		`generated_by: ${PRODUCT.toLowerCase()}`,
-		`isbn: ${book.isbn}`,
+		`isbn: ${yamlValue(book.isbn)}`,
 		"tags: [kobo, reading]",
 		`created: ${today_}`,
 		`last_synced: ${today_}`,
