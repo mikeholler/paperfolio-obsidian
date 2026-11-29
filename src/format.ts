@@ -84,9 +84,23 @@ export function bookFilename(book: Book, filenameFormat: string): string {
 
 // ---------- 單條渲染 ----------
 
+// Kobo 資料庫 Bookmark.Color 的數值 → 顏色名(0 黃、1 紅、2 藍、3 綠)。
+// 沒列在這裡的數字(新韌體可能多出顏色)退回 `color-N`,不會掉資料。
+const KOBO_COLOR_NAMES: Record<number, string> = {
+	0: "yellow",
+	1: "red",
+	2: "blue",
+	3: "green",
+};
+
+export function colorTag(color: number | null): string {
+	if (color === null) return "";
+	return `#kobo/${KOBO_COLOR_NAMES[color] ?? `color-${color}`}`;
+}
+
 function renderHighlight(b: Bookmark, s: PaperFolioSettings): string {
 	const date = s.showDate ? shortDate(b.dateCreated) : "";
-	const tag = s.colorAsTag && b.color !== null ? `#kobo/color-${b.color}` : "";
+	const tag = s.colorAsTag ? colorTag(b.color) : "";
 	const text = b.text.trim();
 	const ann = b.annotation ? b.annotation.replace(/\n/g, " ").trim() : "";
 
