@@ -26,20 +26,23 @@ console.log("\n== filename ==");
 eq(
 	"colon -> --",
 	sanitizeFilename("High Conflict: Why We Get Trapped and How We Get Out"),
-	"High Conflict-- Why We Get Trapped and How We Get Out"
+	"High Conflict -- Why We Get Trapped and How We Get Out"
 );
 eq("no colon unchanged", sanitizeFilename("Atomic Habits"), "Atomic Habits");
 eq("other illegal chars still become full-width space", sanitizeFilename("a/b?c"), "a　b　c");
-eq("colon and other illegal chars together", sanitizeFilename("A: B/C"), "A-- B　C");
+eq("colon and other illegal chars together", sanitizeFilename("A: B/C"), "A -- B　C");
+eq("colon without spaces", sanitizeFilename("Re:Zero"), "Re--Zero");
+eq("space before colon is collapsed", sanitizeFilename("A : B"), "A -- B");
+eq("trailing colon", sanitizeFilename("Why:"), "Why--");
 eq(
 	"bookFilename (title)",
 	bookFilename({ title: "High Conflict: Why", author: "X" } as any, "title"),
-	"High Conflict-- Why.md"
+	"High Conflict -- Why.md"
 );
 eq(
 	"bookFilename (title_author)",
 	bookFilename({ title: "High Conflict: Why", author: "Amanda Ripley" } as any, "title_author"),
-	"High Conflict-- Why - Amanda Ripley.md"
+	"High Conflict -- Why - Amanda Ripley.md"
 );
 
 console.log("\n== yamlValue ==");
