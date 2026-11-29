@@ -71,7 +71,10 @@ function shortDate(raw: string): string {
 export function sanitizeFilename(name: string): string {
 	// 冒號(副標題分隔)換成 "--",其餘不能用的字元換成全形空格，避免破壞檔名;
 	// 去頭尾空白與句點;長度上限 120。冒號要先處理,不然會被下面那行吃成全形空格。
+	// "Title: Subtitle" → "Title -- Subtitle"(兩側留空白);沒有空白的冒號
+	// ("Re:Zero")→ "Re--Zero"。
 	const cleaned = name
+		.replace(/\s*:\s+/g, " -- ")
 		.replace(/:/g, "--")
 		.replace(INVALID_FS, "　")
 		.trim()
