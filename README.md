@@ -17,6 +17,7 @@ Most importers give you a flat dump of highlights. PaperFolio focuses on the thi
 - **True reading order.** Highlights are sorted by their position in the book, not by when you made them. Going back to highlight an earlier passage does not shove it to the bottom.
 - **Real chapter names.** Chapters come from the book's table of contents — not internal filenames like `bodymatter_0_5.xhtml`. When a store book has no TOC entry in the database, the book's EPUB is read to recover the real names.
 - **Your own writing is protected.** Generated content lives inside a sentinel block. Re-syncing rewrites only that block, so a summary you write above it is never touched.
+- **Your [[links]] inside quotes are kept.** You can wrap words in a highlight with `[[...]]` (or `[[note|text]]`) right inside the block. On the next sync each line keeps your linked version as long as its text still matches the highlight on the Kobo. If you edit a highlight on the Kobo, that line goes back to plain text.
 - **Reads more than one source.** A connected Kobo and the Kobo desktop app are merged in a single sync, so highlights made on either show up.
 
 ## Features

@@ -278,12 +278,53 @@ export function newFileContent(book: Book, block: string): string {
 	].join("\n");
 }
 
+// Wikilinks the user typed by hand inside the managed block, e.g.
+// "> hatred is different from [[anger]]". The block is rebuilt from the Kobo
+// database on every sync, so without this those links would be wiped.
+const WIKILINK = /\[\[([^\][|]*)(?:\|([^\][]*))?\]\]/g;
+
+// The text a line shows once its wikilinks are removed: [[x]] → x, [[x|y]] → y.
+export function stripWikilinks(line: string): string {
+	return line.replace(WIKILINK, (_m, target: string, alias?: string) =>
+		alias !== undefined ? alias : target,
+	);
+}
+
+// Carry hand-added wikilinks from the old block into the freshly built one.
+// A new line takes the user's linked version of itself when the old block has
+// a line that reads the same once its links are removed. Lines the plugin
+// generates with links of its own (the chapter table) are left alone, and a
+// highlight whose text changed on the Kobo falls back to the plain new text.
+// Identical lines are matched one-to-one, in order.
+export function preserveWikilinks(oldBlock: string, newBlock: string): string {
+	const linked = new Map<string, string[]>();
+	for (const line of oldBlock.split("\n")) {
+		if (!line.includes("[[")) continue;
+		const plain = stripWikilinks(line);
+		if (plain === line) continue;
+		const queue = linked.get(plain);
+		if (queue) queue.push(line);
+		else linked.set(plain, [line]);
+	}
+	if (linked.size === 0) return newBlock;
+	return newBlock
+		.split("\n")
+		.map((line) => {
+			if (line.includes("[[")) return line;
+			const queue = linked.get(line);
+			return queue && queue.length > 0 ? (queue.shift() as string) : line;
+		})
+		.join("\n");
+}
+
 export function mergeIntoExisting(existing: string, block: string): string {
 	const today_ = today();
 	let merged: string;
-	if (BLOCK_RE.test(existing)) {
+	const current = BLOCK_RE.exec(existing);
+	if (current) {
+		const next = preserveWikilinks(current[0], block);
 		// 用函式回傳避免 block 內的 $ 被當成 replace 特殊符號
-		merged = existing.replace(BLOCK_RE, () => block);
+		merged = existing.replace(BLOCK_RE, () => next);
 	} else {
 		merged = existing.replace(/\s+$/, "") + "\n\n" + block + "\n";
 	}
