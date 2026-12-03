@@ -76,7 +76,10 @@ check(
 	"title line is quoted",
 	fm.includes('title: "High Conflict: Why We Get Trapped and How We Get Out"')
 );
-check("author line unchanged", fm.includes("author: Amanda Ripley"));
+check("authors line unchanged", fm.includes("authors: Amanda Ripley"));
+check("no old author key", !fm.some((l: string) => l.startsWith("author:")));
+check("categories is [[Works]]", fm.join("\n").includes('categories:\n  - "[[Works]]"'));
+check("type is [[Books]]", fm.includes('type: "[[Books]]"'));
 check("isbn line unchanged", fm.includes("isbn: 9781982128562"));
 check("H1 heading still has the raw title", fm.includes("# High Conflict: Why We Get Trapped and How We Get Out"));
 

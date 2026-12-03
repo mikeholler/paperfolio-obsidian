@@ -22,7 +22,7 @@ Most importers give you a flat dump of highlights. PaperFolio focuses on the thi
 
 ## Features
 
-- One note per book, with frontmatter (title, author, ISBN, dates).
+- One note per book, with frontmatter (categories, type, title, authors, ISBN, dates).
 - Highlight styles: callout, blockquote, or bullet list.
 - Grouped by chapter; optional date and color tags.
 - Incremental and de-duplicated — re-syncing does not churn your notes.
