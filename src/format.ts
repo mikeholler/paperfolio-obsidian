@@ -261,7 +261,7 @@ export function newFileContent(book: Book, block: string): string {
 		"---",
 		"categories:",
 		'  - "[[Works]]"',
-		'type: "[[Books]]"',
+		"type: book",
 		`title: ${yamlValue(bookTitle(book.title))}`,
 		`authors: ${yamlValue(book.author)}`,
 		"source: kobo",
