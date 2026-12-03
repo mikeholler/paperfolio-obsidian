@@ -1,6 +1,6 @@
 {
 	"name": "paperfolio-obsidian",
-	"version": "1.0.6-r5",
+	"version": "1.0.6-r6",
 	"description": "Sync Kobo highlights into Obsidian — one clean note per book.",
 	"main": "main.js",
 	"scripts": {
