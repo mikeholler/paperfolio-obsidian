@@ -259,8 +259,11 @@ export function newFileContent(book: Book, block: string): string {
 	const today_ = today();
 	return [
 		"---",
+		"categories:",
+		'  - "[[Works]]"',
+		"type: book",
 		`title: ${yamlValue(bookTitle(book.title))}`,
-		`author: ${yamlValue(book.author)}`,
+		`authors: ${yamlValue(book.author)}`,
 		"source: kobo",
 		`generated_by: ${PRODUCT.toLowerCase()}`,
 		`isbn: ${yamlValue(book.isbn)}`,
